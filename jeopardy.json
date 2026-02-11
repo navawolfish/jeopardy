@@ -1,0 +1,154 @@
+{
+  "categories": [
+    {
+      "name": "Potent Potables",
+      "clues": [
+        {
+          "value": 200,
+          "answer": "This Mexican spirit is distilled from the blue agave plant.",
+          "question": "What is tequila?"
+        },
+        {
+          "value": 400,
+          "answer": "A Moscow Mule is traditionally served in a mug made of this metal.",
+          "question": "What is copper?"
+        },
+        {
+          "value": 600,
+          "answer": "This Italian liqueur flavored with anise is often enjoyed as an after-dinner digestif.",
+          "question": "What is sambuca?"
+        },
+        {
+          "value": 800,
+          "answer": "Champagne can only legally bear that name if it comes from this French region.",
+          "question": "What is Champagne?"
+        },
+        {
+          "value": 1000,
+          "answer": "This Peruvian cocktail made with grape brandy, lime juice, and egg white shares its name with a South American capital.",
+          "question": "What is a Pisco Sour?"
+        }
+      ]
+    },
+    {
+      "name": "Landmarks & Monuments",
+      "clues": [
+        {
+          "value": 200,
+          "answer": "This French iron lattice tower was built for the 1889 World's Fair.",
+          "question": "What is the Eiffel Tower?"
+        },
+        {
+          "value": 400,
+          "answer": "The ancient Incan citadel of Machu Picchu is found in this South American country.",
+          "question": "What is Peru?"
+        },
+        {
+          "value": 600,
+          "answer": "This colossal statue in Rio de Janeiro stands atop Mount Corcovado.",
+          "question": "What is Christ the Redeemer?"
+        },
+        {
+          "value": 800,
+          "answer": "The Parthenon sits atop this famous hill in Athens.",
+          "question": "What is the Acropolis?"
+        },
+        {
+          "value": 1000,
+          "answer": "This massive mausoleum in Agra took over 20 years and 20,000 workers to complete, finishing around 1653.",
+          "question": "What is the Taj Mahal?"
+        }
+      ]
+    },
+    {
+      "name": "Science Class",
+      "clues": [
+        {
+          "value": 200,
+          "answer": "This force keeps your feet on the ground and the Earth orbiting the Sun.",
+          "question": "What is gravity?"
+        },
+        {
+          "value": 400,
+          "answer": "These organelles are known as the 'powerhouses of the cell.'",
+          "question": "What are mitochondria?"
+        },
+        {
+          "value": 600,
+          "answer": "On the periodic table, this element with atomic number 79 has the symbol Au.",
+          "question": "What is gold?"
+        },
+        {
+          "value": 800,
+          "answer": "This Scottish scientist discovered penicillin in 1928 after noticing mold killing bacteria in a petri dish.",
+          "question": "Who is Alexander Fleming?"
+        },
+        {
+          "value": 1000,
+          "answer": "This subatomic particle, theorized by Peter Higgs, was finally observed at CERN in 2012.",
+          "question": "What is the Higgs boson?"
+        }
+      ]
+    },
+    {
+      "name": "Word Origins",
+      "clues": [
+        {
+          "value": 200,
+          "answer": "From the Latin for 'to come together,' this word describes a formal assembly or lawmaking body.",
+          "question": "What is congress?"
+        },
+        {
+          "value": 400,
+          "answer": "This word for a large destructive wave comes from the Japanese for 'harbor wave.'",
+          "question": "What is tsunami?"
+        },
+        {
+          "value": 600,
+          "answer": "Derived from Arabic meaning 'the art of restoring,' this branch of math uses letters to represent numbers.",
+          "question": "What is algebra?"
+        },
+        {
+          "value": 800,
+          "answer": "This word meaning 'pleasantly easy to deal with' comes from the Latin for 'sweet.'",
+          "question": "What is dulcet?"
+        },
+        {
+          "value": 1000,
+          "answer": "From the Greek for 'circle of animals,' this term refers to the band of constellations the Sun passes through.",
+          "question": "What is the zodiac?"
+        }
+      ]
+    },
+    {
+      "name": "On the Map",
+      "clues": [
+        {
+          "value": 200,
+          "answer": "This is the only continent that is also a country.",
+          "question": "What is Australia?"
+        },
+        {
+          "value": 400,
+          "answer": "The Strait of Gibraltar separates Spain from this African country.",
+          "question": "What is Morocco?"
+        },
+        {
+          "value": 600,
+          "answer": "This landlocked Asian country was formerly known as Burma.",
+          "question": "What is Myanmar?"
+        },
+        {
+          "value": 800,
+          "answer": "Lake Titicaca, the highest navigable lake in the world, straddles the border of Peru and this country.",
+          "question": "What is Bolivia?"
+        },
+        {
+          "value": 1000,
+          "answer": "This tiny European principality, the world's sixth-smallest country, is entirely surrounded by Switzerland and Austria.",
+          "question": "What is Liechtenstein?"
+        }
+      ]
+    }
+  ]
+}

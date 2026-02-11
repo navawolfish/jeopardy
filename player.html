@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Jeopardy! - Buzzer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #000;
+    font-family: 'Libre Franklin', 'Helvetica Neue', Arial, sans-serif;
+    color: #fff;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── Join Screen ── */
+  #join-screen {
+    text-align: center;
+    padding: 32px;
+    width: 100%;
+    max-width: 400px;
+  }
+  #join-screen h1 {
+    font-size: 28px;
+    color: #d4a843;
+    margin-bottom: 32px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+  #join-screen label {
+    display: block;
+    text-align: left;
+    font-size: 13px;
+    color: #aab;
+    margin-bottom: 4px;
+    margin-top: 16px;
+  }
+  #join-screen input {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 22px;
+    border: 2px solid #d4a843;
+    border-radius: 8px;
+    background: #060ce9;
+    color: #fff;
+    outline: none;
+    text-align: center;
+  }
+  #join-screen input::placeholder { color: #556; }
+  #join-screen input:focus { border-color: #fff; }
+  #code-input {
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    font-weight: 700;
+    font-size: 32px !important;
+  }
+  #join-btn {
+    margin-top: 28px;
+    width: 100%;
+    background: #d4a843;
+    color: #060ce9;
+    border: none;
+    padding: 16px;
+    font-size: 20px;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  #join-btn:hover { background: #e8c565; }
+  #join-error {
+    color: #f44;
+    font-size: 14px;
+    margin-top: 12px;
+    min-height: 20px;
+  }
+
+  /* ── Waiting Screen ── */
+  #waiting-screen {
+    display: none;
+    text-align: center;
+    padding: 32px;
+  }
+  #waiting-screen.visible { display: block; }
+  #waiting-screen h2 {
+    color: #d4a843;
+    font-size: 24px;
+    margin-bottom: 12px;
+  }
+  #waiting-screen p {
+    color: #aab;
+    font-size: 16px;
+  }
+  .waiting-spinner {
+    width: 40px; height: 40px;
+    border: 4px solid #333;
+    border-top-color: #d4a843;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 24px auto;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Buzzer Screen ── */
+  #buzzer-screen {
+    display: none;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  #buzzer-screen.visible { display: flex; }
+
+  #player-greeting {
+    font-size: 18px;
+    color: #d4a843;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 40px;
+  }
+
+  #buzz-btn {
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    border: 8px solid #a00;
+    background: radial-gradient(circle at 35% 35%, #f44, #b00 60%, #800);
+    color: #fff;
+    font-size: 32px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    cursor: pointer;
+    box-shadow:
+      0 8px 0 #600,
+      0 12px 30px rgba(0,0,0,0.5),
+      inset 0 -4px 8px rgba(0,0,0,0.3);
+    transition: transform 0.08s, box-shadow 0.08s;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  #buzz-btn:active {
+    transform: translateY(4px);
+    box-shadow:
+      0 2px 0 #600,
+      0 4px 15px rgba(0,0,0,0.5),
+      inset 0 -2px 4px rgba(0,0,0,0.3);
+  }
+
+  #buzz-status {
+    margin-top: 32px;
+    font-size: 16px;
+    color: #4f4;
+    min-height: 24px;
+    text-align: center;
+  }
+  #buzz-status.sent { color: #4f4; }
+</style>
+</head>
+<body>
+
+<!-- Join Screen -->
+<div id="join-screen">
+  <h1>Jeopardy!</h1>
+  <label>Room Code</label>
+  <input type="text" id="code-input" maxlength="4" placeholder="ABCD" autofocus>
+  <label>Your Name</label>
+  <input type="text" id="name-input" placeholder="Enter your name...">
+  <button id="join-btn">Join Game</button>
+  <div id="join-error"></div>
+</div>
+
+<!-- Waiting Screen -->
+<div id="waiting-screen">
+  <h2>You're in!</h2>
+  <p>Waiting for the host to start the game...</p>
+  <div class="waiting-spinner"></div>
+</div>
+
+<!-- Buzzer Screen -->
+<div id="buzzer-screen">
+  <div id="player-greeting"></div>
+  <button id="buzz-btn">BUZZ</button>
+  <div id="buzz-status"></div>
+</div>
+
+<script>
+(function () {
+  let roomCode = null;
+  let playerId = null;
+  let playerName = null;
+  let waitPollTimer = null;
+
+  const joinScreen    = document.getElementById("join-screen");
+  const codeInput     = document.getElementById("code-input");
+  const nameInput     = document.getElementById("name-input");
+  const joinBtn       = document.getElementById("join-btn");
+  const joinError     = document.getElementById("join-error");
+  const waitingScreen = document.getElementById("waiting-screen");
+  const buzzerScreen  = document.getElementById("buzzer-screen");
+  const playerGreeting = document.getElementById("player-greeting");
+  const buzzBtn       = document.getElementById("buzz-btn");
+  const buzzStatus    = document.getElementById("buzz-status");
+
+  /* ── Join ── */
+  joinBtn.addEventListener("click", async function () {
+    const code = codeInput.value.trim().toUpperCase();
+    const name = nameInput.value.trim();
+    joinError.textContent = "";
+
+    if (code.length !== 4) {
+      joinError.textContent = "Enter a 4-letter room code.";
+      return;
+    }
+    if (!name) {
+      joinError.textContent = "Enter your name.";
+      return;
+    }
+
+    try {
+      const resp = await fetch(`/api/join/${code}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name }),
+      });
+      const data = await resp.json();
+
+      if (data.error) {
+        joinError.textContent = data.error;
+        return;
+      }
+
+      roomCode = code;
+      playerId = data.id;
+      playerName = data.name;
+
+      // Switch to waiting screen
+      joinScreen.style.display = "none";
+      waitingScreen.classList.add("visible");
+
+      // Poll for game start
+      waitPollTimer = setInterval(pollForStart, 1000);
+    } catch (err) {
+      joinError.textContent = "Could not connect to server.";
+    }
+  });
+
+  /* Allow Enter key to submit */
+  nameInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") joinBtn.click();
+  });
+  codeInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") nameInput.focus();
+  });
+
+  /* ── Wait for game start ── */
+  async function pollForStart() {
+    try {
+      const resp = await fetch(`/api/room/${roomCode}`);
+      const data = await resp.json();
+      if (data.started) {
+        clearInterval(waitPollTimer);
+        showBuzzer();
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  function showBuzzer() {
+    waitingScreen.classList.remove("visible");
+    buzzerScreen.classList.add("visible");
+    playerGreeting.textContent = playerName;
+  }
+
+  /* ── Buzz ── */
+  buzzBtn.addEventListener("click", async function () {
+    buzzStatus.textContent = "";
+    try {
+      const resp = await fetch(`/api/buzz/${roomCode}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: playerId }),
+      });
+      const data = await resp.json();
+      if (data.ok) {
+        buzzStatus.className = "sent";
+        buzzStatus.textContent = "BUZZED!";
+        setTimeout(function () { buzzStatus.textContent = ""; }, 2000);
+      }
+    } catch (e) {
+      buzzStatus.textContent = "Connection error";
+    }
+  });
+
+  /* Also handle touch for extra responsiveness */
+  buzzBtn.addEventListener("touchstart", function (e) {
+    e.preventDefault();
+    buzzBtn.click();
+  }, { passive: false });
+})();
+</script>
+</body>
+</html>

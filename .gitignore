@@ -1,0 +1,4 @@
+game_ids.json
+game_*.json
+__pycache__/
+*.pyc

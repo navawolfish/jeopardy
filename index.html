@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jeopardy! - Host</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #000;
+    font-family: 'Libre Franklin', 'Helvetica Neue', Arial, sans-serif;
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── Lobby Overlay ── */
+  #lobby-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+  }
+  #lobby-overlay.hidden { display: none; }
+  #lobby {
+    background: #060ce9;
+    border: 4px solid #d4a843;
+    border-radius: 12px;
+    padding: 40px 48px;
+    max-width: 500px;
+    width: 90%;
+    text-align: center;
+  }
+  #lobby h1 {
+    font-size: 32px;
+    color: #d4a843;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+  #lobby .subtitle {
+    color: #aab;
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+  #room-code-display {
+    font-size: 64px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 12px;
+    margin: 16px 0;
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+  }
+  #lobby .join-url {
+    font-size: 13px;
+    color: #8af;
+    margin-bottom: 24px;
+    word-break: break-all;
+  }
+  #player-list {
+    text-align: left;
+    margin: 16px 0;
+    min-height: 40px;
+  }
+  #player-list .player-entry {
+    padding: 8px 12px;
+    margin: 4px 0;
+    background: #000b8a;
+    border-radius: 6px;
+    font-size: 18px;
+    color: #d4a843;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #player-list .player-entry .dot {
+    width: 10px; height: 10px;
+    background: #4f4;
+    border-radius: 50%;
+  }
+  #player-list .empty {
+    color: #556;
+    font-size: 14px;
+    text-align: center;
+    padding: 12px;
+  }
+  #start-btn {
+    margin-top: 20px;
+    background: #d4a843;
+    color: #060ce9;
+    border: none;
+    padding: 14px 48px;
+    font-size: 20px;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  #start-btn:hover { background: #e8c565; }
+  #start-btn:disabled {
+    background: #555;
+    color: #999;
+    cursor: default;
+  }
+
+  /* ── Loading ── */
+  #loading {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.9);
+    z-index: 99;
+    flex-direction: column;
+    align-items: center; justify-content: center;
+    color: #d4a843;
+    font-size: 24px;
+  }
+  #loading.visible { display: flex; }
+  .spinner {
+    width: 48px; height: 48px;
+    border: 5px solid #333;
+    border-top-color: #d4a843;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 20px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Scoreboard ── */
+  #scoreboard {
+    display: none;
+    width: 100%;
+    max-width: 960px;
+    padding: 12px 20px;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  #scoreboard.visible { display: flex; }
+  .player-score {
+    background: #060ce9;
+    border: 2px solid #d4a843;
+    border-radius: 8px;
+    padding: 8px 24px;
+    text-align: center;
+    min-width: 140px;
+  }
+  .player-score .name {
+    font-size: 14px;
+    color: #d4a843;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .player-score .score {
+    font-size: 28px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .player-score .score.negative { color: #f44; }
+
+  /* ── Board ── */
+  #board-container {
+    display: none;
+    width: 100%;
+    max-width: 960px;
+    padding: 10px 20px 20px;
+  }
+  #board-container.visible { display: block; }
+
+  #board {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    width: 100%;
+  }
+
+  .cat-cell {
+    background: #060ce9;
+    padding: 14px 6px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #fff;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 80px;
+    line-height: 1.2;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.6);
+  }
+
+  .clue-cell {
+    background: #060ce9;
+    padding: 12px 6px;
+    text-align: center;
+    font-size: 26px;
+    font-weight: 700;
+    color: #d4a843;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 70px;
+    transition: background 0.15s, transform 0.1s;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    user-select: none;
+  }
+  .clue-cell:hover { background: #0b14f0; transform: scale(1.03); }
+  .clue-cell.used {
+    background: #0a0a3a;
+    color: #222;
+    cursor: default;
+    transform: none;
+  }
+
+  /* ── Clue Overlay ── */
+  #clue-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 50;
+  }
+  #clue-overlay.visible { display: flex; }
+
+  #clue-card {
+    background: #060ce9;
+    border: 4px solid #d4a843;
+    border-radius: 12px;
+    padding: 48px 56px;
+    max-width: 720px;
+    width: 90%;
+    text-align: center;
+  }
+  #clue-card .value-label {
+    font-size: 20px;
+    color: #d4a843;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+  #clue-card .clue-text {
+    font-size: 28px;
+    line-height: 1.4;
+    margin-bottom: 28px;
+    color: #fff;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+  }
+  #clue-card .response {
+    font-size: 22px;
+    color: #d4a843;
+    display: none;
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+  #clue-card .response.visible { display: block; }
+
+  #reveal-btn {
+    background: #d4a843;
+    color: #060ce9;
+    border: none;
+    padding: 12px 36px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  #reveal-btn:hover { background: #e8c565; }
+
+  /* scoring buttons row */
+  #score-buttons {
+    display: none;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+  #score-buttons.visible { display: flex; }
+  #score-buttons button {
+    padding: 8px 18px;
+    border-radius: 6px;
+    border: 2px solid #d4a843;
+    background: #000b8a;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #score-buttons button:hover { background: #0b14f0; }
+  #score-buttons button.wrong { border-color: #f44; color: #f44; }
+  #score-buttons button.wrong:hover { background: #300; }
+  #no-one-btn {
+    border-color: #888 !important;
+    color: #888 !important;
+  }
+
+  /* ── Buzz Flash Overlay ── */
+  #buzz-overlay {
+    position: fixed; inset: 0;
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 200;
+    pointer-events: none;
+  }
+  #buzz-overlay.visible { display: flex; }
+  #buzz-name {
+    font-size: 72px;
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+    text-shadow: 0 0 40px #f44, 0 0 80px #f44, 0 0 120px #d00;
+    animation: buzzPulse 0.6s ease-out;
+  }
+  @keyframes buzzPulse {
+    0% { transform: scale(0.3); opacity: 0; }
+    50% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Lobby overlay -->
+<div id="lobby-overlay">
+  <div id="lobby">
+    <h1>Jeopardy!</h1>
+    <p class="subtitle">Share this code with players</p>
+    <div id="room-code-display">...</div>
+    <p class="join-url" id="join-url"></p>
+    <div id="player-list">
+      <div class="empty">Waiting for players to join...</div>
+    </div>
+    <button id="start-btn" disabled>Start Game</button>
+  </div>
+</div>
+
+<!-- Loading spinner -->
+<div id="loading">
+  <div class="spinner"></div>
+  <div id="loading-text">Loading board...</div>
+</div>
+
+<!-- Scoreboard -->
+<div id="scoreboard"></div>
+
+<!-- Board -->
+<div id="board-container">
+  <div id="board"></div>
+</div>
+
+<!-- Clue overlay -->
+<div id="clue-overlay">
+  <div id="clue-card">
+    <div class="value-label" id="clue-value-label"></div>
+    <div class="clue-text" id="clue-text"></div>
+    <div class="response" id="clue-response"></div>
+    <button id="reveal-btn">Reveal Answer</button>
+    <div id="score-buttons"></div>
+  </div>
+</div>
+
+<!-- Buzz flash -->
+<div id="buzz-overlay">
+  <div id="buzz-name"></div>
+</div>
+
+<script>
+(function () {
+  /* ── State ── */
+  let players = [];
+  let gameData = null;
+  let currentClueValue = 0;
+  let roomCode = null;
+  let buzzPollTimer = null;
+  let lobbyPollTimer = null;
+  let buzzTimeout = null;
+
+  /* ── DOM refs ── */
+  const lobbyOverlay   = document.getElementById("lobby-overlay");
+  const roomCodeDisplay = document.getElementById("room-code-display");
+  const joinUrl        = document.getElementById("join-url");
+  const playerList     = document.getElementById("player-list");
+  const startBtn       = document.getElementById("start-btn");
+  const loading        = document.getElementById("loading");
+  const loadingText    = document.getElementById("loading-text");
+  const scoreboard     = document.getElementById("scoreboard");
+  const boardContainer = document.getElementById("board-container");
+  const board          = document.getElementById("board");
+  const clueOverlay    = document.getElementById("clue-overlay");
+  const clueValueLabel = document.getElementById("clue-value-label");
+  const clueText       = document.getElementById("clue-text");
+  const clueResponse   = document.getElementById("clue-response");
+  const revealBtn      = document.getElementById("reveal-btn");
+  const scoreButtons   = document.getElementById("score-buttons");
+  const buzzOverlay    = document.getElementById("buzz-overlay");
+  const buzzName       = document.getElementById("buzz-name");
+
+  /* ── Create room on load ── */
+  (async function initRoom() {
+    try {
+      const resp = await fetch("/api/create_room", { method: "POST" });
+      const data = await resp.json();
+      roomCode = data.code;
+      roomCodeDisplay.textContent = roomCode;
+      joinUrl.textContent = `${location.origin}/player`;
+      // Start polling for players
+      lobbyPollTimer = setInterval(pollLobby, 1500);
+    } catch (err) {
+      roomCodeDisplay.textContent = "ERR";
+    }
+  })();
+
+  async function pollLobby() {
+    try {
+      const resp = await fetch(`/api/room/${roomCode}`);
+      const data = await resp.json();
+      renderLobbyPlayers(data.players);
+      startBtn.disabled = data.players.length < 1;
+    } catch (e) { /* ignore */ }
+  }
+
+  function renderLobbyPlayers(list) {
+    if (list.length === 0) {
+      playerList.innerHTML = '<div class="empty">Waiting for players to join...</div>';
+      return;
+    }
+    playerList.innerHTML = "";
+    list.forEach(function (p) {
+      const div = document.createElement("div");
+      div.className = "player-entry";
+      div.innerHTML = '<span class="dot"></span>' + esc(p.name);
+      playerList.appendChild(div);
+    });
+  }
+
+  /* ── Start Game ── */
+  startBtn.addEventListener("click", async function () {
+    clearInterval(lobbyPollTimer);
+
+    // Tell server game started
+    await fetch(`/api/start/${roomCode}`, { method: "POST" });
+
+    // Get players from server
+    const roomResp = await fetch(`/api/room/${roomCode}`);
+    const roomData = await roomResp.json();
+    players = roomData.players.map(function (p) {
+      return { id: p.id, name: p.name, score: 0 };
+    });
+
+    lobbyOverlay.classList.add("hidden");
+    loading.classList.add("visible");
+    loadingText.textContent = "Picking a random game...";
+
+    try {
+      const idsResp = await fetch("/api/game_ids");
+      const gameIds = await idsResp.json();
+      const pick = gameIds[Math.floor(Math.random() * gameIds.length)];
+
+      loadingText.textContent = `Loading game ${pick.game_id}...`;
+
+      const gameResp = await fetch(`/api/game/${pick.game_id}`);
+      gameData = await gameResp.json();
+
+      loading.classList.remove("visible");
+      renderScoreboard();
+      renderBoard(gameData.single_jeopardy);
+
+      // Start polling for buzzes
+      buzzPollTimer = setInterval(pollBuzzes, 300);
+    } catch (err) {
+      loadingText.textContent = `Error: ${err.message}`;
+    }
+  });
+
+  /* ── Buzz Polling ── */
+  async function pollBuzzes() {
+    try {
+      const resp = await fetch(`/api/buzzes/${roomCode}`);
+      const data = await resp.json();
+      if (data.buzzes && data.buzzes.length > 0) {
+        // Show the first buzzer (fastest)
+        showBuzzFlash(data.buzzes[0].name);
+        // Clear buzzes on server
+        await fetch(`/api/clear_buzzes/${roomCode}`, { method: "POST" });
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  function showBuzzFlash(name) {
+    if (buzzTimeout) clearTimeout(buzzTimeout);
+    buzzName.textContent = name;
+    buzzOverlay.classList.add("visible");
+    // Re-trigger animation
+    buzzName.style.animation = "none";
+    buzzName.offsetHeight; // force reflow
+    buzzName.style.animation = "";
+    buzzTimeout = setTimeout(function () {
+      buzzOverlay.classList.remove("visible");
+    }, 2000);
+  }
+
+  /* ── Render Scoreboard ── */
+  function renderScoreboard() {
+    scoreboard.innerHTML = "";
+    players.forEach(function (p, i) {
+      const div = document.createElement("div");
+      div.className = "player-score";
+      div.id = `player-${i}`;
+      div.innerHTML =
+        `<div class="name">${esc(p.name)}</div>` +
+        `<div class="score" id="score-${i}">$0</div>`;
+      scoreboard.appendChild(div);
+    });
+    scoreboard.classList.add("visible");
+  }
+
+  function updateScoreboard() {
+    players.forEach(function (p, i) {
+      const el = document.getElementById(`score-${i}`);
+      const formatted = p.score < 0
+        ? `-$${Math.abs(p.score).toLocaleString()}`
+        : `$${p.score.toLocaleString()}`;
+      el.textContent = formatted;
+      el.classList.toggle("negative", p.score < 0);
+    });
+  }
+
+  /* ── Render Board ── */
+  function renderBoard(categories) {
+    board.innerHTML = "";
+    boardContainer.classList.add("visible");
+
+    categories.forEach(function (cat) {
+      const cell = document.createElement("div");
+      cell.className = "cat-cell";
+      cell.textContent = cat.name;
+      board.appendChild(cell);
+    });
+
+    for (let row = 0; row < 5; row++) {
+      categories.forEach(function (cat) {
+        const clue = cat.clues[row];
+        const cell = document.createElement("div");
+        cell.className = "clue-cell";
+        cell.textContent = `$${clue.value}`;
+        cell.addEventListener("click", function () {
+          if (cell.classList.contains("used")) return;
+          openClue(clue, cell);
+        });
+        board.appendChild(cell);
+      });
+    }
+  }
+
+  /* ── Open Clue ── */
+  function speakClue(text) {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = 0.95;
+    utter.pitch = 1;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function openClue(clue, cell) {
+    // Clear any pending buzzes before opening a new clue
+    fetch(`/api/clear_buzzes/${roomCode}`, { method: "POST" });
+
+    currentClueValue = clue.value;
+    clueValueLabel.textContent = `$${clue.value}`;
+    clueText.textContent = clue.answer;
+    clueResponse.textContent = clue.question;
+    clueResponse.classList.remove("visible");
+    revealBtn.style.display = "";
+    scoreButtons.classList.remove("visible");
+    scoreButtons.innerHTML = "";
+    clueOverlay.classList.add("visible");
+
+    speakClue(clue.answer);
+
+    revealBtn.onclick = function () {
+      window.speechSynthesis.cancel();
+      clueResponse.classList.add("visible");
+      revealBtn.style.display = "none";
+      showScoreButtons(cell);
+    };
+  }
+
+  /* ── Score Buttons ── */
+  function showScoreButtons(cell) {
+    scoreButtons.innerHTML = "";
+
+    players.forEach(function (p) {
+      const btn = document.createElement("button");
+      btn.textContent = `${p.name} +$${currentClueValue}`;
+      btn.addEventListener("click", function () {
+        p.score += currentClueValue;
+        updateScoreboard();
+        closeClue(cell);
+      });
+      scoreButtons.appendChild(btn);
+    });
+
+    players.forEach(function (p) {
+      const btn = document.createElement("button");
+      btn.className = "wrong";
+      btn.textContent = `${p.name} -$${currentClueValue}`;
+      btn.addEventListener("click", function () {
+        p.score -= currentClueValue;
+        updateScoreboard();
+        closeClue(cell);
+      });
+      scoreButtons.appendChild(btn);
+    });
+
+    const noOne = document.createElement("button");
+    noOne.id = "no-one-btn";
+    noOne.textContent = "No one answered";
+    noOne.addEventListener("click", function () { closeClue(cell); });
+    scoreButtons.appendChild(noOne);
+
+    scoreButtons.classList.add("visible");
+  }
+
+  function closeClue(cell) {
+    clueOverlay.classList.remove("visible");
+    cell.classList.add("used");
+    cell.textContent = "";
+  }
+
+  /* ── Helpers ── */
+  function esc(str) {
+    const d = document.createElement("div");
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && clueOverlay.classList.contains("visible")) {
+      window.speechSynthesis.cancel();
+      clueOverlay.classList.remove("visible");
+    }
+  });
+})();
+</script>
+</body>
+</html>
